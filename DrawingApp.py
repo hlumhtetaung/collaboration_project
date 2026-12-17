@@ -1,36 +1,68 @@
 from tkinter import *
 from tkinter import ttk
+from PIL import ImageGrab
 
 class DrawApp:
 
-    def __init__(self):
-        
-        self.root = Tk()
+    def __init__(self)->None:
+
+        """
+        Initialize the App instance
+        Build Each widgets
+        """
+
+        #Building Root Window
+        self.root:Tk = Tk()
         self.root.title("Drawing App")
         self.root.geometry("500x500")
         self.root.resizable(False,False)
 
-        self.pad = Canvas(self.root,bg= "white")
+        #Building Canvas to Draw
+        self.pad:Canvas = Canvas(self.root,bg= "white")
         self.pad.pack(fill= "both",expand=True)
-        self.pos = [0,0]
-        self.pad.bind("<Button-1>",self.start)
-        self.pad.bind("<B1-Motion>",self.stroke)
+        self.pad.bind("<Button-1>",self._set_pointer_pos)
+        self.pad.bind("<B1-Motion>",self._stroke)
 
-        self.erase_button = ttk.Button(self.root,text= "Erase",command=lambda: self.pad.delete("all"))
-        self.erase_button.pack()
+        #Pointer pos
+        self.p_pos = [0,0]
+
+        #Building Erase Buttonn
+        self.erase_button:ttk.Button = ttk.Button(self.root,text= "Erase",command=lambda: self.pad.delete("all"))
+        self.erase_button.pack(side = "left")
+
+        #Building Test Button
+        self.test_button:ttk.Button = ttk.Button(self.root,text = "Test",command=self.get_pic)
+        self.test_button.pack(side= "right")
 
 
-    def start(self,e):
-        self.pos[0] = e.x
-        self.pos[1] = e.y
+    def _set_pointer_pos(self,e)->None:
+        """
+        Set pointer position to self.pos
+        """
+        self.p_pos[0] = e.x
+        self.p_pos[1] = e.y
 
-    def stroke(self,e):
-        self.pad.create_line(self.pos[0],self.pos[1],e.x,e.y,fill="black")
-        self.pos[0] = e.x
-        self.pos[1] = e.y
+    def _stroke(self,e)->None:
+        """
+        Draw line along the mouse movement
+        """
+        self.pad.create_line(self.p_pos[0],self.p_pos[1],e.x,e.y,fill="black")
+        self.p_pos[0] = e.x
+        self.p_pos[1] = e.y
 
-    def run(self):
+    def run(self)->None:
+        """
+        Start the applicaiton mainloop
+        """
         self.root.mainloop()
+
+    def get_pic(self)->None:
+        x = self.pad.winfo_rootx()
+        y = self.pad.winfo_rooty()
+        x1 = x + self.pad.winfo_width()
+        y1 = y + self.pad.winfo_height()
+        img = ImageGrab.grab((x,y,x1,y1))
+        img.save("image.jpg")
 
 
 if __name__ == "__main__":
