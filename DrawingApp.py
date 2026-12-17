@@ -1,6 +1,7 @@
 from tkinter import *
 from tkinter import ttk
 from PIL import ImageGrab
+import numpy as np
 
 class DrawApp:
 
@@ -46,7 +47,7 @@ class DrawApp:
         """
         Draw line along the mouse movement
         """
-        self.pad.create_line(self.p_pos[0],self.p_pos[1],e.x,e.y,fill="black")
+        self.pad.create_oval(self.p_pos[0],self.p_pos[1],e.x,e.y,width=40,fill="black")
         self.p_pos[0] = e.x
         self.p_pos[1] = e.y
 
@@ -61,8 +62,9 @@ class DrawApp:
         y = self.pad.winfo_rooty()
         x1 = x + self.pad.winfo_width()
         y1 = y + self.pad.winfo_height()
-        img = ImageGrab.grab((x,y,x1,y1))
-        img.save("image.jpg")
+        img = ImageGrab.grab((x,y,x1,y1)).convert("L").resize((27,27))
+        data = 1-(np.array(img) / 255)
+        img.save("image.jpg") #for teting purpose
 
 
 if __name__ == "__main__":
