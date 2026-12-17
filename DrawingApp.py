@@ -8,6 +8,7 @@ class DrawApp:
         self.root = Tk()
         self.root.title("Drawing App")
         self.root.geometry("500x500")
+        self.root.resizable(False,False)
 
         self.pad = Canvas(self.root,bg= "white")
         self.pad.pack(fill= "both",expand=True)
